@@ -33,8 +33,6 @@ globalThis.document = {
 const settings = {
   koi: { direction: 152, size: 1.65, speed: 1.9 },
   jellyfish: { direction: 125, size: 1.55, speed: 1.65 },
-  cranes: { direction: 150, size: 1.65, speed: 1.2 },
-  crabs: { direction: 169, size: 1.45, speed: 1.5, rest: 0.25 },
 };
 const starts = [[350, 181], [242, 248], [412, 122], [464, 269]];
 const samples = {};
