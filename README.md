@@ -2,6 +2,11 @@
 
 university of waterloo
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/butterflies.png">
+  <img align="right" width="46%" src="assets/butterflies.gif" alt="">
+</picture>
+
 ### about me
 
 - software engineering intern @ shopify
