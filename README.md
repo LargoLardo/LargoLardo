@@ -4,7 +4,7 @@ syde @ university of waterloo
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/butterflies.png">
-  <img align="right" width="46%" src="assets/butterflies.gif" alt="">
+  <img align="right" width="50%" src="assets/butterflies.gif" alt="">
 </picture>
 
 ### about me

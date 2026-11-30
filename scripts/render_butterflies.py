@@ -23,8 +23,14 @@ PALETTE = [
     117, 107, 204,  # antennae
 ]
 GLYPHS = ("", " .,:;*8", " .,:;+%", " .,:;+#", " .,:;-o", " .,:;-'")
-# Phase offset, starting point and wingspan for each flight.
-FLIGHTS = ((0.00, 446, 214, 144), (0.32, 467, 237, 104), (0.66, 410, 251, 82))
+# Phase offset, start, destination and wingspan for each flight.
+FLIGHTS = (
+    (0.00, (444, 205), (-28, 61), 132),
+    (0.20, (316, 247), (52, -38), 99),
+    (0.35, (474, 143), (-18, 25), 96),
+    (0.55, (277, 248), (-34, 102), 76),
+    (0.73, (419, 247), (99, -33), 112),
+)
 
 
 def lobe(u, v, start, end, reach, peak, rounding, scallop=0):
@@ -63,12 +69,15 @@ def ink(u, v, wing_open, min_body):
     return PAPER
 
 
-def butterfly(draw, font, progress, start_x, start_y, span, phase_offset):
-    x = start_x - 421 * progress
-    y = start_y * (1 - progress) + 11 * sin(progress * tau * 1.4 + phase_offset)
+def butterfly(draw, font, progress, start, destination, span, phase_offset):
+    start_x, start_y = start
+    travel_x, travel_y = destination[0] - start_x, destination[1] - start_y
+    drift = progress * tau * 1.4 + phase_offset
+    x = start_x + travel_x * progress + 9 * cos(drift)
+    y = start_y + travel_y * progress + 13 * sin(drift)
     beat = progress * tau * 10 + phase_offset
     wing_open = 0.1 + 0.9 * (0.5 + 0.5 * cos(beat)) ** 0.8
-    heading = -2.7 + 0.19 * sin(progress * tau * 1.4 + phase_offset) + 0.06 * sin(beat)
+    heading = atan2(travel_y, travel_x) + 0.19 * sin(drift) + 0.06 * sin(beat)
     forward, sideways = cos(heading) / span, sin(heading) / span
     reach = span * 0.6
     top = max(0, int((y - reach) // CELL_HEIGHT))
@@ -76,12 +85,13 @@ def butterfly(draw, font, progress, start_x, start_y, span, phase_offset):
     left = max(0, int((x - reach) // CELL_WIDTH))
     right = min(WIDTH // CELL_WIDTH, int((x + reach) // CELL_WIDTH) + 1)
     min_body = 2.5 / span
+    lifetime = min(1, progress * 12, (1 - progress) * 9)
     for row in range(top, bottom):
         cy = row * CELL_HEIGHT + CELL_HEIGHT / 2
         for col in range(left, right):
             cx = col * CELL_WIDTH + CELL_WIDTH / 2
             # Leave an empty gutter next to the floating image's text edge.
-            strength = min(1, progress * 10, (cx - 34) / 166, (cy - 22) / 94)
+            strength = min(lifetime, (cx - 6) / 95, (cy - 8) / 72)
             if strength <= 0:
                 continue
             hits = []
@@ -105,10 +115,10 @@ def render(font):
         image = Image.new("P", (WIDTH, HEIGHT), PAPER)
         image.putpalette(PALETTE)
         draw = ImageDraw.Draw(image)
-        for offset, x, y, span in reversed(FLIGHTS):
+        for offset, start, destination, span in reversed(FLIGHTS):
             progress = ((index / FRAMES - offset) % 1) / 0.78
             if progress < 1:
-                butterfly(draw, font, progress, x, y, span, offset * tau)
+                butterfly(draw, font, progress, start, destination, span, offset * tau)
         yield image
 
 
@@ -116,8 +126,8 @@ if __name__ == "__main__":
     assets = Path(__file__).resolve().parents[1] / "assets"
     font = ImageFont.load_default(size=12)
     frames = list(render(font))
-    assert all(frame.crop((0, 0, 30, HEIGHT)).getbbox() is None for frame in frames)
-    assert all(frame.crop((0, 0, WIDTH, 18)).getbbox() is None for frame in frames)
+    assert all(frame.crop((0, 0, 8, HEIGHT)).getbbox() is None for frame in frames)
+    assert all(frame.crop((0, 0, WIDTH, 8)).getbbox() is None for frame in frames)
     frames[0].save(
         assets / "butterflies.gif",
         save_all=True,
