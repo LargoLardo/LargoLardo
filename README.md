@@ -1,8 +1,8 @@
 # hey, i'm logan
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="assets/butterflies.png">
-  <img align="right" width="50%" src="assets/butterflies.gif" alt="">
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/animals-still.svg">
+  <img align="right" width="50%" src="assets/animals.svg" alt="">
 </picture>
 
 syde @ university of waterloo

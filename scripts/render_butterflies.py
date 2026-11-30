@@ -1,4 +1,4 @@
-"""Generate the README artwork with Python and Pillow.
+"""Draw the butterfly sequence for the README artwork.
 
 Blue morpho wing and body geometry adapted from:
 https://github.com/Naveen-io/ascii-animals-newtab/blob/0f2c932cb3a7ab7d8d1a5dad4f2c5403691b38b6/src/animals/butterflies.ts
@@ -6,9 +6,7 @@ See assets/ascii-animals-LICENSE.txt.
 """
 
 from math import atan2, cos, hypot, pi, sin, sqrt, tau
-from pathlib import Path
-
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 WIDTH, HEIGHT = 480, 300
 CELL_WIDTH, CELL_HEIGHT = 8, 10
@@ -31,6 +29,11 @@ FLIGHTS = (
     (0.55, (277, 290), (-62, 82), 76),
     (0.73, (419, 289), (80, -70), 112),
 )
+
+
+def edge_strength(x, y):
+    # Dim only the last few cells beside the floating image's text edge.
+    return min((x - 2) / 30, (y - 2) / 25)
 
 
 def lobe(u, v, start, end, reach, peak, rounding, scallop=0):
@@ -90,8 +93,7 @@ def butterfly(draw, font, progress, start, destination, span, phase_offset):
         cy = row * CELL_HEIGHT + CELL_HEIGHT / 2
         for col in range(left, right):
             cx = col * CELL_WIDTH + CELL_WIDTH / 2
-            # Leave an empty gutter next to the floating image's text edge.
-            strength = min(lifetime, (cx - 2) / 30, (cy - 2) / 25)
+            strength = min(lifetime, edge_strength(cx, cy))
             if strength <= 0:
                 continue
             hits = []
@@ -120,21 +122,3 @@ def render(font):
             if progress < 1:
                 butterfly(draw, font, progress, start, destination, span, offset * tau)
         yield image
-
-
-if __name__ == "__main__":
-    assets = Path(__file__).resolve().parents[1] / "assets"
-    font = ImageFont.load_default(size=12)
-    frames = list(render(font))
-    assert all(frame.crop((0, 0, 1, HEIGHT)).getbbox() is None for frame in frames)
-    assert all(frame.crop((0, 0, WIDTH, 1)).getbbox() is None for frame in frames)
-    frames[0].save(
-        assets / "butterflies.gif",
-        save_all=True,
-        append_images=frames[1:],
-        duration=50,
-        loop=0,
-        disposal=2,
-        transparency=PAPER,
-    )
-    frames[20].save(assets / "butterflies.png", transparency=PAPER)
