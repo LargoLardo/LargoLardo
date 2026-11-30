@@ -19,4 +19,5 @@ syde @ university of waterloo
 [![Website](https://img.shields.io/badge/website-8a2be2?style=flat-square)](https://loganzhao.com/)
 [![Email](https://img.shields.io/badge/email-8a2be2?style=flat-square)](mailto:logintologan10@gmail.com)
 [![X](https://img.shields.io/badge/x-8a2be2?style=flat-square)](https://x.com/largolardo)
+
 ![Profile views](https://komarev.com/ghpvc/?username=LargoLardo&style=flat-square&color=blueviolet)
