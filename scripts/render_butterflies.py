@@ -10,7 +10,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-WIDTH, HEIGHT = 480, 256
+WIDTH, HEIGHT = 480, 300
 CELL_WIDTH, CELL_HEIGHT = 8, 10
 FRAMES = 120
 PAPER, BODY, EDGE, WING, SPOT, TIP = range(6)
@@ -25,11 +25,11 @@ PALETTE = [
 GLYPHS = ("", " .,:;*8", " .,:;+%", " .,:;+#", " .,:;-o", " .,:;-'")
 # Phase offset, start, destination and wingspan for each flight.
 FLIGHTS = (
-    (0.00, (444, 205), (-28, 61), 132),
-    (0.20, (316, 247), (52, -38), 99),
-    (0.35, (474, 143), (-18, 25), 96),
-    (0.55, (277, 248), (-34, 102), 76),
-    (0.73, (419, 247), (99, -33), 112),
+    (0.00, (444, 247), (-52, 37), 132),
+    (0.20, (316, 288), (26, -74), 99),
+    (0.35, (474, 185), (-54, -13), 96),
+    (0.55, (277, 290), (-62, 82), 76),
+    (0.73, (419, 289), (80, -70), 112),
 )
 
 
@@ -85,13 +85,13 @@ def butterfly(draw, font, progress, start, destination, span, phase_offset):
     left = max(0, int((x - reach) // CELL_WIDTH))
     right = min(WIDTH // CELL_WIDTH, int((x + reach) // CELL_WIDTH) + 1)
     min_body = 2.5 / span
-    lifetime = min(1, progress * 12, (1 - progress) * 9)
+    lifetime = min(1, progress * 12, (1 - progress) * 18)
     for row in range(top, bottom):
         cy = row * CELL_HEIGHT + CELL_HEIGHT / 2
         for col in range(left, right):
             cx = col * CELL_WIDTH + CELL_WIDTH / 2
             # Leave an empty gutter next to the floating image's text edge.
-            strength = min(lifetime, (cx - 6) / 95, (cy - 8) / 72)
+            strength = min(lifetime, (cx - 2) / 30, (cy - 2) / 25)
             if strength <= 0:
                 continue
             hits = []
@@ -126,8 +126,8 @@ if __name__ == "__main__":
     assets = Path(__file__).resolve().parents[1] / "assets"
     font = ImageFont.load_default(size=12)
     frames = list(render(font))
-    assert all(frame.crop((0, 0, 8, HEIGHT)).getbbox() is None for frame in frames)
-    assert all(frame.crop((0, 0, WIDTH, 8)).getbbox() is None for frame in frames)
+    assert all(frame.crop((0, 0, 1, HEIGHT)).getbbox() is None for frame in frames)
+    assert all(frame.crop((0, 0, WIDTH, 1)).getbbox() is None for frame in frames)
     frames[0].save(
         assets / "butterflies.gif",
         save_all=True,

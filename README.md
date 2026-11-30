@@ -1,11 +1,11 @@
 # hey, i'm logan
 
-syde @ university of waterloo
-
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/butterflies.png">
   <img align="right" width="50%" src="assets/butterflies.gif" alt="">
 </picture>
+
+syde @ university of waterloo
 
 ### about me
 
