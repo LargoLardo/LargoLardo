@@ -1,6 +1,6 @@
 # hey, i'm logan
 
-university of waterloo
+syde @ university of waterloo
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/butterflies.png">
@@ -10,10 +10,13 @@ university of waterloo
 ### about me
 
 - software engineering intern @ shopify
-- i build things for the web and in 3d
+- prev swe @ ontario gov
+- i build things that i find cool and whimsical
 
 ### contact me
 
 [![LinkedIn](https://img.shields.io/badge/linkedin-8a2be2?style=flat-square)](https://ca.linkedin.com/in/logan-zhao-328653232)
 [![Website](https://img.shields.io/badge/website-8a2be2?style=flat-square)](https://loganzhao.com/)
+[![Email](https://img.shields.io/badge/email-8a2be2?style=flat-square)](mailto:logintologan10@gmail.com)
+[![X](https://img.shields.io/badge/x-8a2be2?style=flat-square)](https://x.com/largolardo)
 ![Profile views](https://komarev.com/ghpvc/?username=LargoLardo&style=flat-square&color=blueviolet)
