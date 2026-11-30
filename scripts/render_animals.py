@@ -9,25 +9,19 @@ import json
 import sys
 from base64 import b64encode
 from io import BytesIO
-from itertools import product
 from pathlib import Path
 from subprocess import check_output
 
 from PIL import Image, ImageDraw, ImageFont
 
-from render_butterflies import FRAMES, HEIGHT, PAPER, WIDTH, edge_strength, render
+from render_butterflies import FRAME_MS, FRAMES, HEIGHT, WIDTH, edge_strength, render
 
-TRANSPARENT = 255
 LOOP_BLEND = 8
 FADE_GLYPHS = " .,:;+*"
 ASCII_GLYPHS = {"●": "o", "§": "s"}
 
 
 def draw_sequence(samples, font):
-    palette = Image.new("P", (1, 1))
-    levels = (32, 64, 104, 144, 192, 240)
-    colors = [channel for color in product(levels, repeat=3) for channel in color]
-    palette.putpalette(colors + [0] * (256 * 3 - len(colors)))
     for index in range(FRAMES):
         frame = Image.new("RGBA", (WIDTH, HEIGHT))
         draw = ImageDraw.Draw(frame)
@@ -46,18 +40,16 @@ def draw_sequence(samples, font):
                 glyph = ASCII_GLYPHS.get(glyph, glyph)
                 ink = tuple(round(channel * 0.82 + 30) for channel in color) + (255,)
                 draw.text((x, y), glyph, font=font, anchor="mm", fill=ink)
-        indexed = frame.convert("RGB").quantize(palette=palette, dither=Image.Dither.NONE)
-        indexed.paste(TRANSPARENT, mask=frame.getchannel("A").point(lambda alpha: 255 - alpha))
-        yield indexed
+        yield frame
 
 
-def encode(frames, transparent):
+def encode(frames):
     motion, still = BytesIO(), BytesIO()
     frames[0].save(
-        motion, format="GIF", save_all=True, append_images=frames[1:],
-        duration=50, loop=0, disposal=2, transparency=transparent,
+        motion, format="WEBP", save_all=True, append_images=frames[1:],
+        duration=FRAME_MS, loop=0, lossless=True, minimize_size=True,
     )
-    frames[20].save(still, format="PNG", transparency=transparent)
+    frames[20].save(still, format="PNG")
     return b64encode(motion.getvalue()).decode(), b64encode(still.getvalue()).decode()
 
 
@@ -83,13 +75,14 @@ if __name__ == "__main__":
     butterflies = list(render(font))
     assert all(frame.crop((0, 0, 1, HEIGHT)).getbbox() is None for frame in butterflies)
     assert all(frame.crop((0, 0, WIDTH, 1)).getbbox() is None for frame in butterflies)
-    animals = {"butterflies": encode(butterflies, PAPER)}
+    animals = {"butterflies": encode(butterflies)}
     samples = json.loads(check_output([
         "node", "--disable-warning=ExperimentalWarning", "--experimental-transform-types",
-        directory / "sample_animals.mjs", sys.argv[1], str(WIDTH), str(HEIGHT), str(FRAMES + LOOP_BLEND),
+        directory / "sample_animals.mjs", sys.argv[1], str(WIDTH), str(HEIGHT),
+        str(FRAMES + LOOP_BLEND), str(FRAME_MS / 1000),
     ]))
     for name, cells in samples.items():
-        animals[name] = encode(list(draw_sequence(cells, font)), TRANSPARENT)
+        animals[name] = encode(list(draw_sequence(cells, font)))
     assets = directory.parent / "assets"
-    (assets / "animals.svg").write_text("\n".join(svg(animals, "gif", 0)))
+    (assets / "animals.svg").write_text("\n".join(svg(animals, "webp", 0)))
     (assets / "animals-still.svg").write_text("\n".join(svg(animals, "png", 1)))

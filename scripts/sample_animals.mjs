@@ -3,7 +3,8 @@ import { registerHooks } from 'node:module';
 import { extname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const [upstream, width, height, frames] = process.argv.slice(2);
+const [upstream, width, height, frames, timestep] = process.argv.slice(2);
+const dt = Number(timestep);
 registerHooks({
   resolve(specifier, context, next) {
     if (specifier.startsWith('.') && !extname(specifier)) specifier += '.ts';
@@ -68,8 +69,8 @@ for (const [name, motion] of Object.entries(settings)) {
 
   samples[name] = Array.from({ length: Number(frames) }, () => {
     cells = [];
-    flock.step(0.05);
-    renderer.render(flock, 0.05);
+    flock.step(dt);
+    renderer.render(flock, dt);
     return cells;
   });
 }

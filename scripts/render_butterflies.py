@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw
 
 WIDTH, HEIGHT = 480, 300
 CELL_WIDTH, CELL_HEIGHT = 8, 10
-FRAMES = 120
+FRAMES, FRAME_MS = 100, 60
 PAPER, BODY, EDGE, WING, SPOT, TIP = range(6)
 PALETTE = [
     0, 0, 0,        # transparent background
@@ -116,6 +116,7 @@ def render(font):
     for index in range(FRAMES):
         image = Image.new("P", (WIDTH, HEIGHT), PAPER)
         image.putpalette(PALETTE)
+        image.info["transparency"] = PAPER
         draw = ImageDraw.Draw(image)
         for offset, start, destination, span in reversed(FLIGHTS):
             progress = ((index / FRAMES - offset) % 1) / 0.78
