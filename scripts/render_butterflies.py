@@ -14,26 +14,26 @@ FRAMES, FRAME_MS = 100, 60
 PAPER, BODY, EDGE, WING, SPOT, TIP = range(6)
 PALETTE = [
     0, 0, 0,        # transparent background
-    111, 80, 193,   # body
-    86, 76, 168,    # wing margins
-    76, 132, 236,   # wing interiors
-    137, 168, 238,  # forewing spots
-    117, 107, 204,  # antennae
+    157, 100, 255,  # body
+    105, 67, 231,   # wing margins
+    38, 134, 255,   # wing interiors
+    146, 203, 255,  # forewing spots
+    130, 108, 251,  # antennae
 ]
 GLYPHS = ("", " .,:;*8", " .,:;+%", " .,:;+#", " .,:;-o", " .,:;-'")
 # Phase offset, start, destination and wingspan for each flight.
 FLIGHTS = (
     (0.00, (444, 247), (-52, 37), 132),
-    (0.20, (316, 288), (26, -74), 99),
+    (0.20, (316, 288), (-70, -52), 99),
     (0.35, (474, 185), (-54, -13), 96),
     (0.55, (277, 290), (-62, 82), 76),
-    (0.73, (419, 289), (80, -70), 112),
+    (0.73, (419, 289), (-32, -56), 112),
 )
 
 
 def edge_strength(x, y):
     # Dim only the last few cells beside the floating image's text edge.
-    return min((x - 2) / 30, (y - 2) / 25)
+    return min((x + 1) / 16, (y - 2) / 25)
 
 
 def lobe(u, v, start, end, reach, peak, rounding, scallop=0):
@@ -88,7 +88,7 @@ def butterfly(draw, font, progress, start, destination, span, phase_offset):
     left = max(0, int((x - reach) // CELL_WIDTH))
     right = min(WIDTH // CELL_WIDTH, int((x + reach) // CELL_WIDTH) + 1)
     min_body = 2.5 / span
-    lifetime = min(1, progress * 12, (1 - progress) * 18)
+    lifetime = min(1, progress * 12, (1 - progress) * 24)
     for row in range(top, bottom):
         cy = row * CELL_HEIGHT + CELL_HEIGHT / 2
         for col in range(left, right):
@@ -107,7 +107,7 @@ def butterfly(draw, font, progress, start, destination, span, phase_offset):
             if hits:
                 color = max(hits, key=hits.count)
                 ramp = GLYPHS[color]
-                density = strength * (0.47 + 0.53 * len(hits) / 4)
+                density = strength * (0.56 + 0.44 * len(hits) / 4)
                 glyph = ramp[round(density * (len(ramp) - 1))]
                 draw.text((cx, cy), glyph, fill=color, font=font, anchor="mm")
 

@@ -1,8 +1,10 @@
 """Build the README image with Node 24 and Pillow.
 
-Clone https://github.com/Naveen-io/ascii-animals-newtab, check out
-0f2c932cb3a7ab7d8d1a5dad4f2c5403691b38b6, then run:
-    python3 scripts/render_animals.py /path/to/ascii-animals-newtab
+Clone these sources at their pinned revisions:
+  https://github.com/Naveen-io/ascii-animals-newtab (0f2c932cb3a7ab7d8d1a5dad4f2c5403691b38b6)
+  https://github.com/stqfdyr/ascii-pond (b52e6e45a36247c1b6afa87859b1b87c6d596217)
+Then run:
+    python3 scripts/render_animals.py /path/to/ascii-animals-newtab /path/to/ascii-pond
 """
 
 import json
@@ -22,13 +24,14 @@ ASCII_GLYPHS = {"●": "o", "§": "s"}
 
 
 def draw_sequence(samples, font):
+    overlap = len(samples) - FRAMES
     for index in range(FRAMES):
         frame = Image.new("RGBA", (WIDTH, HEIGHT))
         draw = ImageDraw.Draw(frame)
         draw.fontmode = "1"
-        blend = min(1, index / LOOP_BLEND)
+        blend = min(1, index / overlap) if overlap else 1
         layers = [(samples[index], blend)]
-        if index < LOOP_BLEND:
+        if index < overlap:
             layers.insert(0, (samples[FRAMES + index], 1 - blend))
         for cells, lifetime in layers:
             for glyph, x, y, color in cells:
@@ -38,8 +41,13 @@ def draw_sequence(samples, font):
                 if strength < 1:
                     glyph = FADE_GLYPHS[round(strength * (len(FADE_GLYPHS) - 1))]
                 glyph = ASCII_GLYPHS.get(glyph, glyph)
-                ink = tuple(round(channel * 0.82 + 30) for channel in color) + (255,)
-                draw.text((x, y), glyph, font=font, anchor="mm", fill=ink)
+                ink = tuple(round(channel / 12) * 12 for channel in color) + (255,)
+                # Keep white koi readable against GitHub's light background.
+                outline = int(strength > 0.9 and min(color) >= 210)
+                draw.text(
+                    (x, y), glyph, font=font, anchor="mm", fill=ink,
+                    stroke_width=outline, stroke_fill=(77, 84, 111, 255),
+                )
         yield frame
 
 
@@ -47,7 +55,7 @@ def encode(frames):
     motion, still = BytesIO(), BytesIO()
     frames[0].save(
         motion, format="WEBP", save_all=True, append_images=frames[1:],
-        duration=FRAME_MS, loop=0, lossless=True, minimize_size=True,
+        duration=FRAME_MS, loop=0, lossless=True, minimize_size=True, method=1,
     )
     frames[20].save(still, format="PNG")
     return b64encode(motion.getvalue()).decode(), b64encode(still.getvalue()).decode()
@@ -71,15 +79,15 @@ def svg(animals, media, variant):
 
 if __name__ == "__main__":
     directory = Path(__file__).resolve().parent
-    font = ImageFont.load_default(size=12)
+    font = ImageFont.load_default(size=13)
     butterflies = list(render(font))
     assert all(frame.crop((0, 0, 1, HEIGHT)).getbbox() is None for frame in butterflies)
     assert all(frame.crop((0, 0, WIDTH, 1)).getbbox() is None for frame in butterflies)
     animals = {"butterflies": encode(butterflies)}
     samples = json.loads(check_output([
         "node", "--disable-warning=ExperimentalWarning", "--experimental-transform-types",
-        directory / "sample_animals.mjs", sys.argv[1], str(WIDTH), str(HEIGHT),
-        str(FRAMES + LOOP_BLEND), str(FRAME_MS / 1000),
+        directory / "sample_animals.mjs", sys.argv[1], sys.argv[2], str(WIDTH), str(HEIGHT),
+        str(FRAMES), str(LOOP_BLEND), str(FRAME_MS / 1000),
     ]))
     for name, cells in samples.items():
         animals[name] = encode(list(draw_sequence(cells, font)))
