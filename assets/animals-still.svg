@@ -4,7 +4,7 @@
     #animals { transform: translateY(calc(-1 * random(0px, 300px, 300px))); }
   </style>
   <defs>
-    <linearGradient id="left-fade" x2="25%">
+    <linearGradient id="left-fade" x2="30%">
       <stop offset="0" stop-color="white" stop-opacity="0"/>
       <stop offset="1" stop-color="white"/>
     </linearGradient>
