@@ -39,10 +39,10 @@ async function sampleJellyfish() {
   };
   // The bell enters and every tentacle exits offscreen before a path wraps.
   const paths = [
-    { from: [530, 196], to: [-235, 48], offset: 0.00, span: 132 },
-    { from: [402, 361], to: [-225, 107], offset: 0.78, span: 115 },
-    { from: [544, 282], to: [-265, 131], offset: 0.50, span: 148 },
-    { from: [526, 126], to: [-215, 37], offset: 0.25, span: 108 },
+    { from: [534, 278], to: [-260, -65], offset: 0.00, span: 132 },
+    { from: [410, 374], to: [-250, 25], offset: 0.78, span: 115 },
+    { from: [548, 316], to: [-295, -60], offset: 0.50, span: 148 },
+    { from: [526, 207], to: [-240, -120], offset: 0.25, span: 108 },
   ];
   const flock = new Flock(animal, tuning, paths.length);
   flock.resize(width, height);
@@ -70,6 +70,22 @@ async function sampleJellyfish() {
   renderer.setTheme('dark');
   renderer.setAnimal(animal, tuning);
   renderer.resize(width, height, 1);
+
+  // The upstream bell uses shape(), while the arms and tentacles use toWorld().
+  const pen = renderer.pen;
+  const jellies = new Map(flock.creatures.map(jelly => [jelly.id, jelly]));
+  const toWorld = pen.toWorld.bind(pen);
+  pen.toWorld = (pose, u, v, out) => {
+    const trailing = Math.max(0, -u - 0.04);
+    const { phase } = jellies.get(pose.id);
+    const flare = 1.05 + 0.65 * Math.cos(phase - trailing * 2.8);
+    const curl = 0.07 * trailing ** 2 * Math.sin(phase - trailing * 4);
+    return toWorld(pose, u, v * (1 + trailing * flare) + curl, out);
+  };
+  const line = pen.line.bind(pen);
+  pen.line = (x0, y0, x1, y1, color, depth, tip, fog = pen.fogFor(depth)) => {
+    line(x0, y0, x1, y1, color, depth, tip, fog * 0.74);
+  };
 
   return Array.from({ length: frames }, (_, frame) => {
     cells = [];
