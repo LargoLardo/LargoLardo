@@ -9,8 +9,8 @@ syde @ university of waterloo
 
 ### about me
 
-- software engineering intern @ shopify
-- prev swe @ ontario gov
+- swe intern @ shopify
+- prev swe intern @ ontario gov
 - i build things that i find cool and whimsical
 
 ### contact me
