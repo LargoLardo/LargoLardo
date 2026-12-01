@@ -62,13 +62,23 @@ def svg(animals, media, variant):
   <style>
     #animals {{ transform: translateY(calc(-1 * random(0px, {(len(animals) - 1) * HEIGHT}px, {HEIGHT}px))); }}
   </style>
-  <g id="animals">'''
+  <defs>
+    <linearGradient id="left-fade" x2="20%">
+      <stop offset="0" stop-color="white" stop-opacity="0"/>
+      <stop offset="1" stop-color="white"/>
+    </linearGradient>
+    <mask id="soft-edge" maskUnits="userSpaceOnUse" x="0" y="0" width="{WIDTH}" height="{HEIGHT}">
+      <rect width="{WIDTH}" height="{HEIGHT}" fill="url(#left-fade)"/>
+    </mask>
+  </defs>
+  <g mask="url(#soft-edge)" opacity="0.95">
+    <g id="animals">'''
     for index, (name, images) in enumerate(animals.items()):
         yield (
-            f'    <image id="{name}" y="{index * HEIGHT}" width="{WIDTH}" height="{HEIGHT}" '
+            f'      <image id="{name}" y="{index * HEIGHT}" width="{WIDTH}" height="{HEIGHT}" '
             f'href="data:image/{media};base64,{images[variant]}"/>'
         )
-    yield '  </g>\n</svg>\n'
+    yield '    </g>\n  </g>\n</svg>\n'
 
 
 if __name__ == "__main__":
