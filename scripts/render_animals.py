@@ -18,6 +18,7 @@ from PIL import Image, ImageDraw, ImageFont
 from render_butterflies import FRAME_MS, HEIGHT, WIDTH, edge_strength, render
 
 JELLY_FRAMES = 140
+JELLY_FRAME_MS = 67
 FADE_GLYPHS = " .,:;+*"
 ASCII_GLYPHS = {"●": "o", "§": "s"}
 
@@ -39,11 +40,11 @@ def draw_sequence(samples, font):
         yield frame
 
 
-def encode(frames):
+def encode(frames, frame_ms):
     motion, still = BytesIO(), BytesIO()
     frames[0].save(
         motion, format="WEBP", save_all=True, append_images=frames[1:],
-        duration=FRAME_MS, loop=0, lossless=True, minimize_size=True, method=1,
+        duration=frame_ms, loop=0, lossless=True, minimize_size=True, method=1,
     )
     frames[20].save(still, format="PNG")
     return b64encode(motion.getvalue()).decode(), b64encode(still.getvalue()).decode()
@@ -81,13 +82,13 @@ if __name__ == "__main__":
     butterflies = list(render(font))
     assert all(frame.crop((0, 0, 1, HEIGHT)).getbbox() is None for frame in butterflies)
     assert all(frame.crop((0, 0, WIDTH, 1)).getbbox() is None for frame in butterflies)
-    animals = {"butterflies": encode(butterflies)}
+    animals = {"butterflies": encode(butterflies, FRAME_MS)}
     samples = json.loads(check_output([
         "node", "--disable-warning=ExperimentalWarning", "--experimental-transform-types",
         directory / "sample_animals.mjs", sys.argv[1], str(WIDTH), str(HEIGHT),
         str(JELLY_FRAMES), str(FRAME_MS / 1000),
     ]))
-    animals["jellyfish"] = encode(list(draw_sequence(samples, font)))
+    animals["jellyfish"] = encode(list(draw_sequence(samples, font)), JELLY_FRAME_MS)
     assets = directory.parent / "assets"
     (assets / "animals.svg").write_text("\n".join(svg(animals, "webp", 0)))
     (assets / "animals-still.svg").write_text("\n".join(svg(animals, "png", 1)))
