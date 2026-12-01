@@ -15,33 +15,27 @@ from subprocess import check_output
 
 from PIL import Image, ImageDraw, ImageFont
 
-from render_butterflies import FRAME_MS, FRAMES, HEIGHT, WIDTH, edge_strength, render
+from render_butterflies import FRAME_MS, HEIGHT, WIDTH, edge_strength, render
 
-LOOP_BLEND = 8
+JELLY_FRAMES = 140
 FADE_GLYPHS = " .,:;+*"
 ASCII_GLYPHS = {"●": "o", "§": "s"}
 
 
 def draw_sequence(samples, font):
-    overlap = len(samples) - FRAMES
-    for index in range(FRAMES):
+    for cells in samples:
         frame = Image.new("RGBA", (WIDTH, HEIGHT))
         draw = ImageDraw.Draw(frame)
         draw.fontmode = "1"
-        blend = min(1, index / overlap) if overlap else 1
-        layers = [(samples[index], blend)]
-        if index < overlap:
-            layers.insert(0, (samples[FRAMES + index], 1 - blend))
-        for cells, lifetime in layers:
-            for glyph, x, y, color in cells:
-                strength = min(lifetime, edge_strength(x, y))
-                if strength <= 0:
-                    continue
-                if strength < 1:
-                    glyph = FADE_GLYPHS[round(strength * (len(FADE_GLYPHS) - 1))]
-                glyph = ASCII_GLYPHS.get(glyph, glyph)
-                ink = tuple(round(channel / 12) * 12 for channel in color) + (255,)
-                draw.text((x, y), glyph, font=font, anchor="mm", fill=ink)
+        for glyph, x, y, color in cells:
+            strength = edge_strength(x, y)
+            if strength <= 0:
+                continue
+            if strength < 1:
+                glyph = FADE_GLYPHS[round(strength * (len(FADE_GLYPHS) - 1))]
+            glyph = ASCII_GLYPHS.get(glyph, glyph)
+            ink = tuple(round(channel / 12) * 12 for channel in color) + (255,)
+            draw.text((x, y), glyph, font=font, anchor="mm", fill=ink)
         yield frame
 
 
@@ -91,7 +85,7 @@ if __name__ == "__main__":
     samples = json.loads(check_output([
         "node", "--disable-warning=ExperimentalWarning", "--experimental-transform-types",
         directory / "sample_animals.mjs", sys.argv[1], str(WIDTH), str(HEIGHT),
-        str(FRAMES), str(LOOP_BLEND), str(FRAME_MS / 1000),
+        str(JELLY_FRAMES), str(FRAME_MS / 1000),
     ]))
     animals["jellyfish"] = encode(list(draw_sequence(samples, font)))
     assets = directory.parent / "assets"
