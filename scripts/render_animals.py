@@ -57,7 +57,7 @@ def svg(animals, media, variant):
     #animals {{ transform: translateY(calc(-1 * random(0px, {(len(animals) - 1) * HEIGHT}px, {HEIGHT}px))); }}
   </style>
   <defs>
-    <linearGradient id="left-fade" x2="20%">
+    <linearGradient id="left-fade" x2="25%">
       <stop offset="0" stop-color="white" stop-opacity="0"/>
       <stop offset="1" stop-color="white"/>
     </linearGradient>
