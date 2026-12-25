@@ -11,7 +11,7 @@ syde @ university of waterloo
 
 - swe intern @ shopify
 - prev swe intern @ ontario gov
-- i build things that i find cool and whimsical
+- building cool things
 
 ### contact me
 
